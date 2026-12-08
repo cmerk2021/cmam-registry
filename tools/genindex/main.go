@@ -3,6 +3,12 @@
 //
 // Manifests are simple TOML files restricted to `key = "string"` pairs and
 // comments; unknown keys are ignored so the format can grow.
+//
+// Besides name, description and repo, a manifest may declare optional
+// lifecycle hooks (pre_install, post_install, pre_update, post_update,
+// pre_uninstall, post_uninstall). Each is a single-line string that the cmam
+// client runs with `sh -c`; it must be at most 4096 bytes and contain no NUL.
+// Hooks are published as flat fields in index.json and omitted when empty.
 package main
 
 import (
@@ -20,7 +26,17 @@ type manifest struct {
 	Name        string `json:"name"`
 	Description string `json:"description"`
 	Repo        string `json:"repo"`
+
+	PreInstall    string `json:"pre_install,omitempty"`
+	PostInstall   string `json:"post_install,omitempty"`
+	PreUpdate     string `json:"pre_update,omitempty"`
+	PostUpdate    string `json:"post_update,omitempty"`
+	PreUninstall  string `json:"pre_uninstall,omitempty"`
+	PostUninstall string `json:"post_uninstall,omitempty"`
 }
+
+// maxHookBytes mirrors the cmam client's limit on a single hook command.
+const maxHookBytes = 4096
 
 var (
 	nameRe = regexp.MustCompile(`^[a-z0-9-]+$`)
@@ -103,6 +119,18 @@ func parseFile(path, expectedName string) (manifest, error) {
 			m.Description = value
 		case "repo":
 			m.Repo = value
+		case "pre_install":
+			m.PreInstall = value
+		case "post_install":
+			m.PostInstall = value
+		case "pre_update":
+			m.PreUpdate = value
+		case "post_update":
+			m.PostUpdate = value
+		case "pre_uninstall":
+			m.PreUninstall = value
+		case "post_uninstall":
+			m.PostUninstall = value
 		}
 	}
 
@@ -117,6 +145,22 @@ func parseFile(path, expectedName string) (manifest, error) {
 	}
 	if !repoRe.MatchString(m.Repo) {
 		return manifest{}, fmt.Errorf("repo must be owner/name, got %q", m.Repo)
+	}
+	hooks := []struct{ key, value string }{
+		{"pre_install", m.PreInstall},
+		{"post_install", m.PostInstall},
+		{"pre_update", m.PreUpdate},
+		{"post_update", m.PostUpdate},
+		{"pre_uninstall", m.PreUninstall},
+		{"post_uninstall", m.PostUninstall},
+	}
+	for _, h := range hooks {
+		if len(h.value) > maxHookBytes {
+			return manifest{}, fmt.Errorf("%s is too long (%d > %d bytes)", h.key, len(h.value), maxHookBytes)
+		}
+		if strings.ContainsRune(h.value, 0) {
+			return manifest{}, fmt.Errorf("%s must not contain a NUL byte", h.key)
+		}
 	}
 	return m, nil
 }

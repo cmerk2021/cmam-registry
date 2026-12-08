@@ -1,0 +1,22 @@
+# Template manifest. Copy to apps/<name>.toml and edit. This file is excluded
+# from index.json.
+name = "example"
+description = "Example app manifest"
+repo = "owner/example"
+
+# Optional lifecycle hooks. Each is ONE single-line string run by cmam with
+# `sh -c` (chain with && or ;, or use \n escapes). Max 4096 bytes, no NUL.
+# Pre hooks run after download + checksum verification; a failing pre hook
+# aborts, a failing post hook only warns. Runs in $HOME, no stdin, 5 min limit.
+# Environment: CMAM_ACTION (install|update|uninstall), CMAM_HOOK (key name),
+# CMAM_APP, CMAM_VERSION, CMAM_PREVIOUS_VERSION (update only), CMAM_BIN_DIR,
+# CMAM_BIN_PATH (absent before pre_install and after uninstall).
+# Hooks run arbitrary shell as the user: keep them small and idempotent, and
+# make post_uninstall undo post_install.
+#
+# pre_install    = "echo preparing"
+# post_install   = "mkdir -p ~/.local/share/applications && printf '[Desktop Entry]\\nType=Application\\nName=Foo\\nExec=%s\\n' \"$CMAM_BIN_PATH\" > ~/.local/share/applications/foo.desktop"
+# pre_update     = "echo updating from $CMAM_PREVIOUS_VERSION to $CMAM_VERSION"
+# post_update    = "echo updated"
+# pre_uninstall  = "echo removing"
+# post_uninstall = "rm -f ~/.local/share/applications/foo.desktop"

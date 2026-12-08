@@ -3,6 +3,8 @@ name: index
 on:
   push:
     branches: [main]
+  pull_request:
+    paths: ['apps/**', 'tools/**']
 
 permissions:
   contents: write
@@ -15,9 +17,14 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: stable
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test ./...
       - name: Validate manifests and generate index.json
         run: go run ./tools/genindex
       - name: Commit index.json if changed
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           # Stage first: plain `git diff` ignores untracked files, so a brand-new
           # index.json would never be detected as a change.
