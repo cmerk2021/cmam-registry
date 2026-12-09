@@ -12,6 +12,11 @@
     "pre_uninstall": "navigo uninstall"
   },
   {
+    "name": "nwk",
+    "description": "A unified network manager and diagnostic for Linux written in Go",
+    "repo": "cmerk2021/nwk"
+  },
+  {
     "name": "panely",
     "description": "A configurable TUI dashboard written in Go",
     "repo": "cmerk2021/panely"
