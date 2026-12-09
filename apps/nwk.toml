@@ -1,0 +1,3 @@
+name = "nwk"
+description = "A unified network manager and diagnostic for Linux written in Go"
+repo = "cmerk2021/nwk"
