@@ -1,6 +1,6 @@
 [
   {
-    "name": "goto",
+    "name": "gg",
     "description": "Go SSH manager",
     "repo": "grafviktor/goto"
   },
