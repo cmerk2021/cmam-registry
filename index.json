@@ -1,5 +1,10 @@
 [
   {
+    "name": "goto",
+    "description": "Go SSH manager",
+    "repo": "grafviktor/goto"
+  },
+  {
     "name": "nag",
     "description": "Simple reminder CLI written in Go",
     "repo": "cmerk2021/nag"
