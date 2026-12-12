@@ -1,0 +1,3 @@
+name = "bgo"
+description = "Makes background process spawning and management easy"
+repo = "cmerk2021/bgo"
