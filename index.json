@@ -1,5 +1,10 @@
 [
   {
+    "name": "bgo",
+    "description": "Makes background process spawning and management easy",
+    "repo": "cmerk2021/bgo"
+  },
+  {
     "name": "gg",
     "description": "Go SSH manager",
     "repo": "grafviktor/goto"
