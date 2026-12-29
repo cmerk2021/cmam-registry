@@ -1,0 +1,4 @@
+name = "gotimer"
+description = "simple gui timer written in go"
+repo = "cmerk2021/gotimer"
+post_install = "gotimer install"
